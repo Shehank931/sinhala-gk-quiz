@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>සාමාන්‍ය දැනීම • Pro Quiz</title>
+    <style>
+        :root {
+            --bg-top: #0f172a;
+            --bg-bottom: #1e293b;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --accent: #0ea5e9;
+            --success-bg: #ecfdf5;
+            --success-border: #10b981;
+            --success-text: #047857;
+            --error-bg: #fef2f2;
+            --error-border: #ef4444;
+            --error-text: #b91c1c;
+            --warn-bg: #fffbeb;
+            --warn-border: #f59e0b;
+            --warn-text: #92400e;
+            --shadow: 0 22px 50px -12px rgba(2, 6, 23, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans Sinhala', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.25), transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.18), transparent 45%),
+                linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 480px;
+            background: var(--surface);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .top-bar {
+            background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+            color: #ffffff;
+            padding: 20px 22px 18px;
+        }
+
+        .brand-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .brand-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .brand-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 4px 9px;
+            border-radius: 999px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .stat-pill {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 12px;
+            padding: 8px 10px;
+            text-align: center;
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 0.72rem;
+            opacity: 0.85;
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-size: 0.98rem;
+            font-weight: 700;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 7px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8 0%, #4ade80 100%);
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        .content {
+            padding: 22px;
+        }
+
+        .source-status {
+            display: none;
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+        }
+
+        .source-status.remote {
+            display: block;
+            background: var(--success-bg);
+            color: var(--success-text);
+            border-color: #a7f3d0;
+        }
+
+        .source-status.fallback {
+            display: block;
+            background: var(--warn-bg);
+            color: var(--warn-text);
+            border-color: #fde68a;
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 5px 11px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        .question {
+            font-size: 1.18rem;
+            font-weight: 700;
+            line-height: 1.55;
+            color: var(--text-main);
+            margin: 0 0 18px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .option-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--surface-soft);
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            padding: 13px 14px;
+            font-size: 0.98rem;
+            font-weight: 500;
+            color: var(--text-main);
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #93c5fd;
+            background: #f8fbff;
+            transform: translateY(-1px);
+        }
+
+        .option-key {
+            flex-shrink: 0;
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            background: #e2e8f0;
+            color: #334155;
+            transition: all 0.18s ease;
+        }
+
+        .option-text {
+            flex: 1;
+            line-height: 1.4;
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background: #eff6ff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .option-btn.selected .option-key {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .option-btn.correct {
+            border-color: var(--success-border);
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+
+        .option-btn.correct .option-key {
+            background: var(--success-border);
+            color: #ffffff;
+        }
+
+        .option-btn.wrong {
+            border-color: var(--error-border);
+            background: var(--error-bg);
+            color: var(--error-text);
+        }
+
+        .option-btn.wrong .option-key {
+            background: var(--error-border);
+            color: #ffffff;
+        }
+
+        .feedback-banner {
+            display: none;
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            line-height: 1.45;
+        }
+
+        .feedback-banner.ok {
+            display: block;
+            background: var(--success-bg);
+            color: var(--success-text);
+            border: 1px solid #a7f3d0;
+        }
+
+        .feedback-banner.bad {
+            display: block;
+            background: var(--error-bg);
+            color: var(--error-text);
+            border: 1px solid #fecaca;
+        }
+
+        .actions {
+            margin-top: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            width: 100%;
+            border: none;
+            border-radius: 14px;
+            padding: 14px 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.12s ease;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.99);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 10px 20px -8px rgba(37, 99, 235, 0.7);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+        }
+
+        .btn-primary:disabled {
+            background: #cbd5e1;
+            color: #64748b;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .btn-ghost {
+            background: #f1f5f9;
+            color: #334155;
+            font-size: 0.92rem;
+            padding: 11px 14px;
+        }
+
+        .btn-ghost:hover {
+            background: #e2e8f0;
+        }
+
+        .footer-note {
+            margin-top: 14px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .result-box {
+            display: none;
+            text-align: center;
+            padding: 6px 0;
+        }
+
+        .trophy {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 14px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            display: grid;
+            place-items: center;
+            font-size: 2rem;
+        }
+
+        .result-title {
+            margin: 0 0 6px;
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+
+        .score-big {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 8px 0 6px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 16px 0 18px;
+        }
+
+        .summary-card {
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+        }
+
+        .summary-card span {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .summary-card strong {
+            font-size: 1.15rem;
+            color: var(--text-main);
+        }
+    </style>
+</head>
+<body>
+
+<main class="app-shell">
+    <header class="top-bar">
+        <div class="brand-row">
+            <div class="brand-title">
+                <span>සාමාන්‍ය දැනීම</span>
+            </div>
+            <span class="brand-badge">Pro Edition</span>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-pill">
+                <span class="stat-label">ප්‍රශ්නය</span>
+                <span class="stat-value" id="q-number">0 / 0</span>
+            </div>
+            <div class="stat-pill">
+                <span class="stat-label">ලකුණු</span>
+                <span class="stat-value" id="score-display">0</span>
+            </div>
+            <div class="stat-pill">
+                <span class="stat-label">ඉතිරි</span>
+                <span class="stat-value" id="remaining-display">0</span>
+            </div>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+    </header>
+
+    <section class="content">
+        <div class="source-status" id="source-status"></div>
+
+        <div id="quiz-box">
+            <div class="meta-chip" id="category-chip">පොදු දැනුම</div>
+            <h1 class="question" id="question-text">ප්‍රශ්න පූරණය වෙමින් පවතී...</h1>
+            <div class="options" id="options-container"></div>
+            <div class="feedback-banner" id="feedback-banner"></div>
+
+            <div class="actions">
+                <button class="btn btn-primary" id="submit-btn" disabled>පිළිතුර Submit කරන්න</button>
+            </div>
+            <p class="footer-note" id="progress-info"></p>
+        </div>
+
+        <div class="result-box" id="result-box">
+            <div class="trophy">🏆</div>
+            <h2 class="result-title">වටය සාර්ථකව අවසන්!</h2>
+            <div class="score-big" id="final-score">0 / 5</div>
+            <p class="footer-note" id="bank-status" style="margin-top: 0;"></p>
+
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <span>නිරවද්‍යතාව</span>
+                    <strong id="accuracy-stat">0%</strong>
+                </div>
+                <div class="summary-card">
+                    <span>දැකපු ප්‍රශ්න</span>
+                    <strong id="seen-stat">0 / 10</strong>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-primary" onclick="startQuiz()">ඊළඟ ප්‍රශ්න වටය</button>
+                <button class="btn btn-ghost" onclick="resetProgress()">මුල සිට Reset කරන්න</button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+    const STORAGE_KEY = "gk_seen_questions_v1";
+    const QUESTIONS_PER_ROUND = 5;
+    const OPTION_LABELS = ["A", "B", "C", "D"];
+
+    // ඔබේ external JSON URL එක මෙතැනට දාන්න (හිස්ව තිබුණොත් local allQuizData භාවිතා වේ)
+    const QUESTIONS_JSON_URL = "https://example.com/questions.json";
+    const FETCH_TIMEOUT_MS = 6000;
+
+    // Offline / Fallback local question bank
+    const allQuizData = [
+        { id: 1, category: "භූගෝලය", question: "ශ්‍රී ලංකාවේ දිගම ගංගාව කුමක්ද?", options: ["කැලණි ගඟ", "මහවැලි ගඟ", "කළු ගඟ", "වලවේ ගඟ"], answer: 1 },
+        { id: 2, category: "ලෝකය", question: "ලෝකයේ විශාලතම සාගරය කුමක්ද?", options: ["ඉන්දියන් සාගරය", "අත්ලාන්තික් සාගරය", "පැසිෆික් සාගරය", "ආක්ටික් සාගරය"], answer: 2 },
+        { id: 3, category: "ඉතිහාසය", question: "ශ්‍රී ලංකාවට නිදහස ලැබුණු වර්ෂය කුමක්ද?", options: ["1947", "1948", "1956", "1972"], answer: 1 },
+        { id: 4, category: "තාරකා විද්‍යාව", question: "සෞරග්‍රහ මණ්ඩලයේ විශාලතම ග්‍රහලෝකය කුමක්ද?", options: ["සෙනසුරු", "අඟහරු", "පෘථිවිය", "බ්‍රහස්පති"], answer: 3 },
+        { id: 5, category: "තාක්ෂණය", question: "පරිගණකයේ මොළය ලෙස හඳුන්වන්නේ කුමක්ද?", options: ["RAM", "Hard Disk", "CPU", "Monitor"], answer: 2 },
+        { id: 6, category: "ශ්‍රී ලංකාව", question: "ශ්‍රී ලංකාවේ ජාතික පක්ෂියා කවුද?", options: ["මොනරා", "වළි කුකුළා", "ගිරවා", "කපුටා"], answer: 1 },
+        { id: 7, category: "භූගෝලය", question: "ශ්‍රී ලංකාවේ උසම කඳු මුදුන කුමක්ද?", options: ["ශ්‍රී පාදය", "නකල්ස්", "පිදුරුතලාගල", "කිරිගල්පොත්ත"], answer: 2 },
+        { id: 8, category: "විද්‍යාව", question: "ජලයේ රසායනික සූත්‍රය කුමක්ද?", options: ["CO2", "H2O", "O2", "NaCl"], answer: 1 },
+        { id: 9, category: "සොබාදහම", question: "ලෝකයේ වේගවත්ම ගොඩබිම් සත්වයා කවුද?", options: ["සිංහයා", "චීටා", "අශ්වයා", "කොටියා"], answer: 1 },
+        { id: 10, category: "තාරකා විද්‍යාව", question: "සූර්යයාට ආසන්නතම ග්‍රහලෝකය කුමක්ද?", options: ["සිකුරු", "බුධ", "අඟහරු", "පෘථිවිය"], answer: 1 }
+    ];
+
+    let activeQuizBank = [...allQuizData];
+    let roundQuestions = [];
+    let currentQ = 0;
+    let score = 0;
+    let selectedOption = null;
+    let isSubmitted = false;
+
+    const sourceStatusEl = document.getElementById("source-status");
+    const qNumberEl = document.getElementById("q-number");
+    const scoreDisplayEl = document.getElementById("score-display");
+    const remainingDisplayEl = document.getElementById("remaining-display");
+    const progressFillEl = document.getElementById("progress-fill");
+    const categoryChipEl = document.getElementById("category-chip");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const feedbackBannerEl = document.getElementById("feedback-banner");
+    const submitBtn = document.getElementById("submit-btn");
+    const quizBox = document.getElementById("quiz-box");
+    const resultBox = document.getElementById("result-box");
+    const progressInfoEl = document.getElementById("progress-info");
+    const bankStatusEl = document.getElementById("bank-status");
+
+    function setSourceStatus(type, message) {
+        sourceStatusEl.className = `source-status ${type}`;
+        sourceStatusEl.textContent = message;
+    }
+
+    function isValidQuestion(q) {
+        return q &&
+            (typeof q.id === "number" || typeof q.id === "string") &&
+            typeof q.question === "string" &&
+            Array.isArray(q.options) &&
+            q.options.length >= 2 &&
+            typeof q.answer === "number" &&
+            q.answer >= 0 &&
+            q.answer < q.options.length;
+    }
+
+    async function loadQuizBank() {
+        if (!QUESTIONS_JSON_URL || QUESTIONS_JSON_URL.includes("example.com")) {
+            activeQuizBank = [...allQuizData];
+            setSourceStatus("fallback", `Local ප්‍රශ්න භාවිතා වේ (${activeQuizBank.length}ක්)`);
+            return;
+        }
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
+        try {
+            const res = await fetch(QUESTIONS_JSON_URL, {
+                cache: "no-store",
+                signal: controller.signal
+            });
+            clearTimeout(timeoutId);
+
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+
+            const data = await res.json();
+            const rawList = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
+            const validList = rawList.filter(isValidQuestion);
+
+            if (validList.length === 0) {
+                throw new Error("Invalid JSON question format");
+            }
+
+            activeQuizBank = validList;
+            setSourceStatus("remote", `Online ප්‍රශ්න load විය (${activeQuizBank.length}ක්)`);
+        } catch (err) {
+            clearTimeout(timeoutId);
+            activeQuizBank = [...allQuizData];
+            setSourceStatus("fallback", `Online link fail විය — Local ප්‍රශ්න භාවිතා වේ (${activeQuizBank.length}ක්)`);
+        }
+    }
+
+    function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function getSeenIds() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        } catch {
+            return [];
+        }
+    }
+
+    function markSeen(id) {
+        const seen = new Set(getSeenIds());
+        seen.add(id);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...seen]));
+    }
+
+    function getSeenCountInBank() {
+        const seenIds = new Set(getSeenIds());
+        return activeQuizBank.filter(q => seenIds.has(q.id)).length;
+    }
+
+    function prepareQuestionWithShuffledOptions(q) {
+        const correctText = q.options[q.answer];
+        const shuffledOptions = shuffleArray(q.options);
+        return {
+            ...q,
+            options: shuffledOptions,
+            answer: shuffledOptions.indexOf(correctText)
+        };
+    }
+
+    function syncHeaderStats() {
+        const seenCount = getSeenCountInBank();
+        const remaining = Math.max(0, activeQuizBank.length - seenCount);
+        remainingDisplayEl.innerText = remaining;
+        scoreDisplayEl.innerText = score;
+        qNumberEl.innerText = `${currentQ + 1} / ${roundQuestions.length}`;
+        const pct = ((currentQ + (isSubmitted ? 1 : 0)) / roundQuestions.length) * 100;
+        progressFillEl.style.width = `${Math.min(100, pct)}%`;
+        progressInfoEl.innerText = `කලින් අහපු ප්‍රශ්න නැවත නොඑන ලෙස සුරැකේ • ඉතිරි: ${remaining}`;
+    }
+
+    function startQuiz() {
+        let seenIds = new Set(getSeenIds());
+        let unseen = activeQuizBank.filter(q => !seenIds.has(q.id));
+
+        if (unseen.length === 0) {
+            localStorage.removeItem(STORAGE_KEY);
+            unseen = [...activeQuizBank];
+        }
+
+        roundQuestions = shuffleArray(unseen)
+            .slice(0, Math.min(QUESTIONS_PER_ROUND, unseen.length))
+            .map(prepareQuestionWithShuffledOptions);
+
+        currentQ = 0;
+        score = 0;
+        resultBox.style.display = "none";
+        quizBox.style.display = "block";
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        isSubmitted = false;
+        selectedOption = null;
+        submitBtn.disabled = true;
+        submitBtn.innerText = "පිළිතුර Submit කරන්න";
+        feedbackBannerEl.className = "feedback-banner";
+        feedbackBannerEl.textContent = "";
+
+        const currentData = roundQuestions[currentQ];
+        categoryChipEl.textContent = currentData.category || "පොදු දැනුම";
+        questionTextEl.textContent = currentData.question;
+        optionsContainer.innerHTML = "";
+
+        currentData.options.forEach((opt, index) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "option-btn";
+            btn.innerHTML = `
+                <span class="option-key">${OPTION_LABELS[index] || index + 1}</span>
+                <span class="option-text">${opt}</span>
+            `;
+            btn.onclick = () => selectOption(btn, index);
+            optionsContainer.appendChild(btn);
+        });
+
+        syncHeaderStats();
+    }
+
+    function selectOption(btn, index) {
+        if (isSubmitted) return;
+        document.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedOption = index;
+        submitBtn.disabled = false;
+    }
+
+    submitBtn.onclick = () => {
+        if (!isSubmitted) {
+            isSubmitted = true;
+            const currentData = roundQuestions[currentQ];
+            const correctIndex = currentData.answer;
+            const allBtns = document.querySelectorAll(".option-btn");
+
+            markSeen(currentData.id);
+
+            allBtns.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === correctIndex) {
+                    btn.classList.add("correct");
+                } else if (idx === selectedOption) {
+                    btn.classList.add("wrong");
+                }
+            });
+
+            if (selectedOption === correctIndex) {
+                score++;
+                feedbackBannerEl.className = "feedback-banner ok";
+                feedbackBannerEl.textContent = "✓ නිවැරදි පිළිතුර! හොඳ උත්සාහයක්.";
+            } else {
+                feedbackBannerEl.className = "feedback-banner bad";
+                feedbackBannerEl.textContent = `✕ වැරදියි. නිවැරදි පිළිතුර: ${currentData.options[correctIndex]}`;
+            }
+
+            syncHeaderStats();
+            submitBtn.innerText = currentQ < roundQuestions.length - 1 ? "ඊළඟ ප්‍රශ්නය →" : "ප්‍රතිඵල බලන්න";
+        } else {
+            currentQ++;
+            if (currentQ < roundQuestions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+    };
+
+    function showResults() {
+        quizBox.style.display = "none";
+        resultBox.style.display = "block";
+        progressFillEl.style.width = "100%";
+
+        const total = roundQuestions.length;
+        const accuracy = total > 0 ? Math.round((score / total) * 100) : 0;
+        const seenCount = getSeenCountInBank();
+        const remaining = Math.max(0, activeQuizBank.length - seenCount);
+
+        document.getElementById("final-score").textContent = `${score} / ${total}`;
+        document.getElementById("accuracy-stat").textContent = `${accuracy}%`;
+        document.getElementById("seen-stat").textContent = `${seenCount} / ${activeQuizBank.length}`;
+
+        bankStatusEl.textContent = remaining > 0
+            ? `තවත් නොඇසූ ප්‍රශ්න ${remaining}ක් ඉතිරිව ඇත.`
+            : "සියලුම ප්‍රශ්න අවසන්! ඊළඟ වටයෙන් මුල සිට ආරම්භ වේ.";
+    }
+
+    function resetProgress() {
+        localStorage.removeItem(STORAGE_KEY);
+        startQuiz();
+    }
+
+    async function initApp() {
+        await loadQuizBank();
+        startQuiz();
+    }
+
+    initApp();
+</script>
+
+</body>
+</html>
